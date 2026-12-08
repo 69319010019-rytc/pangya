@@ -1,0 +1,833 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #288ce8;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#hud-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 14px 14px;
+}
+
+.hud-interactive {
+  pointer-events: auto;
+}
+
+.glass-panel {
+  background: linear-gradient(165deg, rgba(16, 40, 76, 0.78), rgba(10, 22, 48, 0.88));
+  border: 1.5px solid rgba(170, 232, 255, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #f4f9ff;
+  backdrop-filter: blur(6px);
+}
+
+/* Top Row */
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.top-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hole-banner {
+  background: linear-gradient(90deg, rgba(16, 32, 64, 0.82), rgba(20, 52, 96, 0.55));
+  border-left: 3px solid #ffe44d;
+  border-radius: 6px;
+  padding: 5px 14px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hole-banner .course-name {
+  color: #c2ebff;
+}
+
+.hole-sub-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  width: fit-content;
+}
+
+.stat-chip {
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.lie-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+
+.lie-tee,
+.lie-fairway {
+  background: #1bb36b;
+  color: #fff;
+}
+.lie-rough {
+  background: #357042;
+  color: #d9ffd4;
+}
+.lie-bunker {
+  background: #dca944;
+  color: #261800;
+}
+.lie-green {
+  background: #20cf77;
+  color: #032613;
+}
+
+/* Floating Pin Beam Label in Sky */
+.pin-beam-tag {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.85);
+  z-index: 5;
+}
+
+.pin-beam-elev {
+  font-size: 11px;
+  font-weight: 700;
+  color: #d8f6ff;
+}
+
+.pin-beam-dist {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe859;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pin-beam-tri {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid #ff4057;
+}
+
+/* Floating Predicted Landing Spot UI Badge */
+.landing-spot-tag {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  z-index: 6;
+}
+
+.landing-spot-card {
+  background: rgba(10, 24, 48, 0.88);
+  border: 2px solid #2eff8a;
+  border-radius: 10px;
+  padding: 4px 10px;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.landing-spot-tag.warn .landing-spot-card {
+  border-color: #ffbe3b;
+}
+
+.landing-spot-tag.danger .landing-spot-card {
+  border-color: #ff3b5c;
+  background: rgba(58, 10, 20, 0.9);
+}
+
+.landing-surface-pill {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #2eff8a;
+}
+
+.landing-spot-tag.warn .landing-surface-pill {
+  color: #ffcf56;
+}
+
+.landing-spot-tag.danger .landing-surface-pill {
+  color: #ff6b82;
+}
+
+.landing-dist-line {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.landing-spot-arrow {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #2eff8a;
+}
+
+.landing-spot-tag.warn .landing-spot-arrow {
+  border-top-color: #ffbe3b;
+}
+
+.landing-spot-tag.danger .landing-spot-arrow {
+  border-top-color: #ff3b5c;
+}
+
+/* Top Right: Compact Controls, Wind, Minimap */
+.top-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cam-btn-row {
+  display: flex;
+  gap: 5px;
+}
+
+.pill-btn {
+  border: 1.5px solid rgba(155, 228, 255, 0.5);
+  background: rgba(16, 38, 72, 0.78);
+  color: #eaf6ff;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-btn:hover {
+  background: rgba(38, 114, 196, 0.9);
+  border-color: #ffffff;
+}
+
+.pill-btn.active {
+  background: linear-gradient(135deg, #00b8ff, #0072e6);
+  border-color: #ffffff;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 184, 255, 0.55);
+}
+
+.wind-minimap-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.wind-card {
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 74px;
+}
+
+.wind-label {
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #9dd4ff;
+  font-weight: 800;
+}
+
+.wind-compass {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(110, 224, 255, 0.6);
+  background: radial-gradient(circle, rgba(35, 92, 145, 0.65), rgba(10, 26, 52, 0.92));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 3px 0;
+}
+
+.wind-arrow {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 19px solid #ffdf4d;
+  filter: drop-shadow(0 0 5px rgba(255, 223, 77, 0.75));
+  transform-origin: center 12px;
+  transition: transform 0.35s ease;
+}
+
+.wind-speed {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffdf4d;
+}
+
+.minimap-card {
+  padding: 4px;
+}
+
+#minimap-canvas {
+  display: block;
+  border-radius: 7px;
+  background: #1496c4;
+}
+
+/* Center Callouts */
+.center-callout {
+  position: fixed;
+  top: 26%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 0 #153973, 0 0 24px rgba(255, 220, 60, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+  text-align: center;
+  z-index: 20;
+}
+
+.center-callout.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.center-callout.pangya {
+  color: #ffe84f;
+  text-shadow: 0 4px 0 #b84a00, 0 0 32px rgba(255, 210, 40, 1);
+}
+
+.center-callout.miss {
+  color: #ff7b8a;
+  text-shadow: 0 4px 0 #5e1120, 0 0 20px rgba(255, 80, 100, 0.8);
+}
+
+.center-callout.tomahawk {
+  color: #5ef2ff;
+  text-shadow: 0 4px 0 #094575, 0 0 28px rgba(80, 240, 255, 0.95);
+}
+
+/* Bottom Row: Classic Pangya Unified Left Hub + Power Gauge */
+.hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.pangya-dock {
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  padding-bottom: 14px;
+}
+
+/* Circular Spin + Club Hub */
+.pangya-orb-wrap {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  z-index: 4;
+  flex-shrink: 0;
+}
+
+/* Teal curved arc hugging top-right of ball orb */
+.orb-teal-arc {
+  position: absolute;
+  top: -10px;
+  right: -28px;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 14px solid rgba(35, 178, 178, 0.86);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  transform: rotate(12deg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Club Badge floating top-left of orb */
+.club-badge-wrap {
+  position: absolute;
+  top: -22px;
+  left: -4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  z-index: 8;
+}
+
+.club-pill {
+  background: linear-gradient(180deg, #ffffff, #dce7f5);
+  border: 2.5px solid #1b365d;
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: #102542;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+.club-arrow-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #bfe8ff;
+  background: #173c6e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.club-arrow-mini:hover {
+  background: #2288ff;
+}
+
+/* Special action mini icons along teal arc */
+.arc-actions {
+  position: absolute;
+  top: -12px;
+  right: -26px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 9;
+}
+
+.arc-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #d4f4ff;
+  background: linear-gradient(135deg, #21578a, #102e52);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.arc-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+  background: #1b88e5;
+}
+
+.arc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.arc-btn.active {
+  background: linear-gradient(135deg, #ff4068, #ff9900);
+  border-color: #fff89a;
+  box-shadow: 0 0 12px #ff8822;
+}
+
+/* Silver Metallic Ring around Golf Ball Spin Pad */
+.spin-bezel {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #eaf4ff, #88a4c7 55%, #ffffff);
+  padding: 9px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  border: 2px solid #2b4c7e;
+}
+
+.spin-ball-pad {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #e2eaf3 65%, #a8bcd4 100%);
+  border: 2px solid #5982b5;
+  box-shadow: inset -6px -6px 12px rgba(10, 30, 70, 0.25);
+  cursor: crosshair;
+  overflow: hidden;
+}
+
+.spin-crosshair-h,
+.spin-crosshair-v {
+  position: absolute;
+  background: rgba(28, 76, 136, 0.25);
+  pointer-events: none;
+}
+.spin-crosshair-h {
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1px;
+}
+.spin-crosshair-v {
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 1px;
+}
+
+.spin-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff5e7e, #d4143a);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 50, 90, 0.85);
+  transform: translate(-50%, -50%);
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+
+.pg-mini-tag {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 28, 56, 0.9);
+  border: 1px solid rgba(135, 222, 255, 0.5);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffe44d;
+  white-space: nowrap;
+}
+
+/* Connected Horizontal Power Gauge Bar */
+.gauge-extension {
+  position: relative;
+  margin-left: -18px;
+  margin-bottom: 14px;
+  width: min(530px, calc(100vw - 320px));
+  min-width: 280px;
+  z-index: 3;
+}
+
+.target-yard-marker {
+  position: absolute;
+  top: -22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.target-yard-text {
+  font-size: 13px;
+  font-weight: 900;
+  color: #54ff75;
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.9);
+  line-height: 1;
+}
+
+.target-yard-arrow {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #ffffff;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.power-bar-frame {
+  background: linear-gradient(180deg, #eef6ff, #89a9cc);
+  border: 2px solid #163057;
+  border-radius: 6px 14px 14px 6px;
+  padding: 4px 6px 4px 18px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+}
+
+.power-bar-track {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(90deg, #1b2840 0%, #123e68 12%, #0e7ac4 55%, #16b8f5 100%);
+  border: 1.5px solid #0e2444;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* Segmented divider ticks across the bar like Pangya */
+.power-bar-segments {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent calc(10% - 1.5px),
+    rgba(10, 26, 54, 0.45) calc(10% - 1.5px),
+    rgba(10, 26, 54, 0.45) 10%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+.power-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12%;
+  width: 0%;
+  background: linear-gradient(90deg, #32e2ff, #7af7ff 55%, #ffe64f 85%, #ff4d6d 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Impact Zone (White/Pink Pangya Sweet Spot) */
+.impact-good-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6.5%;
+  width: 11%;
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pangya-sweet-spot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10.2%;
+  width: 3.6%;
+  background: linear-gradient(180deg, #ffffff, #ff62b0, #ffffff);
+  box-shadow: 0 0 10px #ff77c4;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.power-needle {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 5px;
+  background: #ffffff;
+  border: 1px solid #102542;
+  box-shadow: 0 0 8px #ffffff;
+  transform: translateX(-50%);
+  left: 12%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.locked-power-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffe84d;
+  transform: translateX(-50%);
+  display: none;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.gauge-footer {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+  padding-left: 14px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+}
+
+.impact-badge {
+  position: absolute;
+  left: 12%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #62d8e8, #2993a8);
+  border: 1.5px solid #ffffff;
+  border-radius: 5px;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.gauge-mid-label {
+  position: absolute;
+  left: 56%;
+  transform: translateX(-50%);
+}
+
+.gauge-max-label {
+  margin-left: auto;
+}
+
+/* Bottom Right: Pangya Counter & Hints */
+.bottom-right-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-bottom: 14px;
+}
+
+.pangya-counter-pill {
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffcf40;
+  text-shadow: 0 1px 3px #000;
+  background: rgba(12, 24, 48, 0.65);
+  border: 1px solid rgba(255, 214, 77, 0.45);
+  border-radius: 999px;
+}
+
+.phase-hint-pill {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e4f4ff;
+  background: rgba(12, 24, 48, 0.72);
+  border: 1px solid rgba(135, 222, 255, 0.4);
+  border-radius: 8px;
+  text-align: right;
+}
+
+/* Scoreboard Modal */
+.scoreboard-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 16, 36, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.scoreboard-overlay.visible {
+  display: flex;
+}
+
+.scoreboard-card {
+  width: 92%;
+  max-width: 440px;
+  padding: 26px 28px;
+  text-align: center;
+}
+
+.score-title {
+  font-size: 36px;
+  font-weight: 900;
+  color: #ffe64d;
+  text-shadow: 0 3px 0 #944b00;
+  margin-bottom: 4px;
+}
+
+.score-sub {
+  font-size: 14px;
+  color: #9ed4ff;
+  margin-bottom: 18px;
+}
+
+.score-rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  text-align: left;
+  background: rgba(8, 18, 38, 0.65);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.score-rows .val {
+  font-weight: 800;
+  color: #fff;
+  text-align: right;
+}
+
+.play-again-btn {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #ffb703, #ff6b00);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 120, 0, 0.45);
+}
+
+.play-again-btn:hover {
+  filter: brightness(1.08);
+}
