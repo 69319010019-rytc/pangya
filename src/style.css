@@ -59,6 +59,23 @@ body,
   gap: 6px;
 }
 
+.rytc-logo-pill {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(180, 224, 255, 0.75);
+  border-radius: 8px;
+  padding: 4px 10px;
+  width: fit-content;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+.rytc-logo-img {
+  display: block;
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+}
+
 .hole-banner {
   background: linear-gradient(90deg, rgba(16, 32, 64, 0.82), rgba(20, 52, 96, 0.55));
   border-left: 3px solid #ffe44d;

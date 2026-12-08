@@ -10,6 +10,7 @@ import {
 } from '../types/game';
 import { HOLE_INFO } from '../course/holeData';
 import { getSurfaceAt } from '../course/terrain';
+import rytcLogoUrl from '../rytc.png';
 
 export interface HudCallbacks {
   onClubChange: (delta: number) => void;
@@ -110,6 +111,9 @@ export class PangyaHud {
 
       <div class="hud-top">
         <div class="top-left-stack">
+          <div class="rytc-logo-pill">
+            <img src="${rytcLogoUrl}" alt="RYTC Rayong Technical College" class="rytc-logo-img" />
+          </div>
           <div class="hole-banner">
             <span class="course-name">${HOLE_INFO.courseName}</span>
             <span>Hole ${HOLE_INFO.holeNumber} / Par ${HOLE_INFO.par}</span>
